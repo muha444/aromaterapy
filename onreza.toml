@@ -2,7 +2,9 @@
 name = "anketa-diary"
 
 [deploy]
-command = "npm start"
+runtime = "node"
+entry = "server.js"
+args = ""
 port = 3000
 
 [env]
