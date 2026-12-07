@@ -2,13 +2,12 @@
 name = "anketa-diary"
 type = "web"
 
-[build]
-builder = "node"
-node_version = "20"
-
 [deploy]
-command = "npm start"
+runtime = "node"
+entry = "server.js"
+args = ""
 port = 3000
+command = "npm start"
 
 [env]
 NODE_ENV = "production"
