@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Анкета До/После</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <span class="logo">🌿 Анкета & Дневник</span>
+      <nav>
+        <a href="/survey">Анкета</a>
+        <a href="/diary">Дневник</a>
+        <a href="/privacy">Политика ПДн</a>
+        <a href="#" id="logoutLink">Выйти</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h1>Анкета «До / После»</h1>
+      <p class="subtitle">
+        Оцените своё субъективное состояние по шкале от 0 до 10 за последние 2–3 недели.
+        Где <b>0</b> — настолько плохо, насколько возможно, <b>10</b> — максимально отлично.
+      </p>
+
+      <div class="tabs">
+        <button class="active" data-type="before">Анкета ДО</button>
+        <button data-type="after">Анкета ПОСЛЕ</button>
+      </div>
+
+      <div id="alert" class="alert"></div>
+      <div id="existingInfo" class="alert success"></div>
+
+      <form id="surveyForm">
+        <div id="questions"></div>
+        <button type="submit">Сохранить анкету</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>© Анкета & Дневник · 152-ФЗ</footer>
+
+  <script>
+    const QUESTIONS = [
+      { key: 'energy',        label: 'Уровень энергии' },
+      { key: 'mood',          label: 'Настроение' },
+      { key: 'concentration', label: 'Концентрация внимания' },
+      { key: 'performance',   label: 'Работоспособность' },
+      { key: 'anxiety',       label: 'Уровень тревожности' },
+      { key: 'sleep_quality', label: 'Качество сна' }
+    ];
+
+    const alertBox = document.getElementById('alert');
+    const infoBox = document.getElementById('existingInfo');
+    const form = document.getElementById('surveyForm');
+    const questionsBox = document.getElementById('questions');
+    let currentType = 'before';
+
+    function showAlert(msg, type = 'error') {
+      alertBox.textContent = msg;
+      alertBox.className = 'alert show ' + type;
+    }
+    function hideAlerts() {
+      alertBox.className = 'alert';
+      infoBox.className = 'alert';
+    }
+
+    function renderForm(values = {}) {
+      questionsBox.innerHTML = QUESTIONS.map(q => {
+        const v = values[q.key] != null ? values[q.key] : 5;
+        return `
+          <div class="slider-group">
+            <div class="label-row">
+              <label>${q.label}</label>
+              <span class="value" id="val_${q.key}">${v}</span>
+            </div>
+            <input type="range" min="0" max="10" step="1"
+                   name="${q.key}" value="${v}"
+                   oninput="document.getElementById('val_${q.key}').textContent = this.value">
+            <div class="hint">0 — крайне плохо · 10 — максимально отлично</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadExisting(type) {
+      hideAlerts();
+      try {
+        const res = await fetch('/api/survey/' + type);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.survey) {
+          renderForm(data.survey);
+          infoBox.textContent = `Анкета «${type === 'before' ? 'ДО' : 'ПОСЛЕ'}» уже заполнена. Вы можете обновить её — будет сохранена новая версия.`;
+          infoBox.className = 'alert show success';
+        } else {
+          renderForm();
+        }
+      } catch {
+        renderForm();
+      }
+    }
+
+    document.querySelectorAll('.tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentType = btn.dataset.type;
+        loadExisting(currentType);
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideAlerts();
+      const fd = new FormData(form);
+      const payload = { type: currentType };
+      QUESTIONS.forEach(q => payload[q.key] = Number(fd.get(q.key)));
+
+      try {
+        const res = await fetch('/api/survey', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) return showAlert(data.error || 'Ошибка');
+        showAlert('Анкета сохранена ✅', 'success');
+      } catch {
+        showAlert('Ошибка сети');
+      }
+    });
+
+    document.getElementById('logoutLink').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/';
+    });
+
+    // Проверка авторизации
+    fetch('/api/me').then(r => { if (!r.ok) window.location.href = '/'; });
+
+    renderForm();
+    loadExisting(currentType);
+  </script>
+</body>
+</html>
