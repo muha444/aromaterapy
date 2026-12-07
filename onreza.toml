@@ -1,13 +1,9 @@
 [project]
 name = "anketa-diary"
-type = "web"
 
 [deploy]
-runtime = "node"
-entry = "server.js"
-args = ""
-port = 3000
 command = "npm start"
+port = 3000
 
 [env]
 NODE_ENV = "production"
