@@ -1,0 +1,7 @@
+[project]
+name = "anketa-diary"
+
+[deploy]
+compute = "process"
+runtime = "node"
+entry = "server.js"
