@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Сравнение{% endblock %}
+{% block content %}
+<h2>Сравнение анкет ДО и ПОСЛЕ</h2>
+<table>
+    <thead>
+        <tr><th>Параметр</th><th>ДО</th><th>ПОСЛЕ</th><th>Разница</th></tr>
+    </thead>
+    <tbody>
+        {% for row in comparison_data %}
+            <tr>
+                <td>{{ row.field }}</td>
+                <td>{{ row.before }}</td>
+                <td>{{ row.after }}</td>
+                <td>{{ row.diff }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

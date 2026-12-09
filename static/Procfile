@@ -1,0 +1,1 @@
+web: gunicorn aroma_diary.wsgi --log-file -

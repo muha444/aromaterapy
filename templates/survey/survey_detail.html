@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Анкета{% endblock %}
+{% block content %}
+<h2>{{ survey.get_survey_type_display }} — результаты</h2>
+<ul>
+    <li>Энергия: {{ survey.energy }}</li>
+    <li>Настроение: {{ survey.mood }}</li>
+    <li>Концентрация: {{ survey.concentration }}</li>
+    <li>Работоспособность: {{ survey.performance }}</li>
+    <li>Тревожность: {{ survey.anxiety }}</li>
+    <li>Качество сна: {{ survey.sleep_quality }}</li>
+</ul>
+{% endblock %}

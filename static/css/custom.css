@@ -1,0 +1,7 @@
+body { font-family: sans-serif; max-width: 900px; margin: 0 auto; padding: 1rem; }
+nav a { margin-right: 1rem; }
+.messages { list-style: none; padding: 0; }
+.messages .success { color: green; }
+.messages .error { color: red; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ccc; padding: 0.5rem; }

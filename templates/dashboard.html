@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<h2>Личный кабинет</h2>
+
+{% if not has_before %}
+    <p><a href="{% url 'survey_create' 'before' %}">Заполнить анкету ДО</a></p>
+{% else %}
+    <p>Анкета ДО заполнена.</p>
+{% endif %}
+
+<p>Заполнено дней: {{ filled_days }} из 21 ({{ progress }}%)</p>
+
+{% if filled_days < 21 %}
+    <p><a href="{% url 'diary_list' %}">Перейти к дневнику</a></p>
+{% else %}
+    {% if not has_after %}
+        <p><a href="{% url 'survey_create' 'after' %}">Заполнить анкету ПОСЛЕ</a></p>
+    {% else %}
+        <p><a href="{% url 'comparison' %}">Посмотреть сравнение анкет</a></p>
+    {% endif %}
+{% endif %}
+{% endblock %}

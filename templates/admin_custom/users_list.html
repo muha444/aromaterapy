@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<h2>Все пользователи</h2>
+<ul>
+    {% for u in users %}
+        <li><a href="{% url 'admin_user_detail' u.pk %}">{{ u.username }}</a></li>
+    {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Дневник{% endblock %}
+{% block content %}
+<h2>Дневник (21 день)</h2>
+<ul>
+    {% for day in days_range %}
+        <li>
+            День {{ day }}:
+            {% if entry_map|get_item:day %}
+                <span style="color:green;">заполнен</span>
+                — <a href="{% url 'diary_entry' day %}">редактировать</a>
+            {% else %}
+                <a href="{% url 'diary_entry' day %}">заполнить</a>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>
+{% endblock %}
